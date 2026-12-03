@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123d32">
+<title>মজলিস কই?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--green:#145b45;--deep:#103d32;--mint:#eaf5ef;--ink:#17231e;--muted:#68766f;--line:#e3ebe6;--bg:#f5f8f6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#103d32,#197451);color:white;padding:22px max(18px,calc((100% - 1180px)/2));}
+.top{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:#ffffff1c;display:grid;place-items:center;font-size:25px}.brand h1{font-size:25px;margin:0}.brand p{margin:3px 0 0;color:#d7e9df;font-size:13px}.top button{background:#fff;color:var(--deep);border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}
+main{max-width:1180px;margin:22px auto;padding:0 16px}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}.intro h2{margin:0 0 5px;font-size:22px}.intro p{margin:0;color:var(--muted);font-size:14px}.stats{font-size:13px;color:var(--green);font-weight:700;background:var(--mint);padding:8px 12px;border-radius:30px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px #173e2c08}.maphead{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.maphead strong{font-size:15px}.maphead span{font-size:12px;color:var(--muted)}#map{height:570px;width:100%;z-index:1}.map-actions{position:absolute;z-index:500;right:12px;top:72px;display:flex;flex-direction:column;gap:8px}.map-actions button{background:white;border:1px solid #dbe5df;border-radius:10px;padding:9px 11px;box-shadow:0 2px 8px #0001;cursor:pointer;font-weight:600;color:var(--deep)}
+.mapwrap{position:relative}.side{display:flex;flex-direction:column;gap:14px}.formbox{padding:18px}.formbox h3,.listbox h3{margin:0 0 5px;font-size:18px}.sub{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.5}.field{margin:0 0 12px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #dce6df;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#32936c;box-shadow:0 0 0 3px #32936c18}.field textarea{resize:vertical;min-height:72px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.coord{background:#f2f7f4;padding:9px 11px;border-radius:9px;font-size:12px;color:#496257;margin-bottom:12px}.primary{width:100%;border:0;background:var(--green);color:white;border-radius:11px;padding:13px;font-weight:750;font-size:15px;cursor:pointer}.primary:hover{background:var(--deep)}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 0 0}.listbox{padding:16px}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.listhead small{color:var(--muted)}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;font:inherit}.eventlist{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto}.event{border:1px solid var(--line);border-radius:12px;padding:12px}.eventtop{display:flex;justify-content:space-between;gap:8px}.event h4{margin:0;font-size:14px}.tag{font-size:10px;background:var(--mint);color:var(--green);padding:4px 7px;border-radius:20px;white-space:nowrap;height:max-content}.event p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.event .contact{color:var(--green);font-weight:650}.event button{border:0;background:#f0f5f2;color:var(--deep);border-radius:8px;padding:7px 9px;margin-top:9px;font-size:11px;cursor:pointer}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}.notice{margin-top:14px;background:#fff8e8;border:1px solid #f0e2bd;color:#705b27;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.55}
+footer{text-align:center;color:#829087;font-size:11px;padding:25px 12px}
+.leaflet-popup-content{font-family:system-ui,"Noto Sans Bengali",sans-serif;line-height:1.6}.popup-title{font-weight:750;color:#145b45}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}#map{height:430px}.top{align-items:flex-start}.top button{font-size:12px;padding:10px}.brand h1{font-size:22px}}
+@media(max-width:420px){main{padding:0 11px;margin:15px auto}.two{grid-template-columns:1fr}.maphead{align-items:flex-start;flex-direction:column}.formbox{padding:15px}.brand p{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><div class="logo">📍</div><div><h1>মজলিস কই?</h1><p>আপনার এলাকার মজলিস খুঁজে নিন, ম্যাপে যোগ করুন</p></div></div>
+  <button onclick="locateMe()">আমার লোকেশন</button>
+</div></header>
+<main>
+  <div class="intro"><div><h2>মজলিসের লোকেশন ম্যাপ</h2><p>ম্যাপে কোনো জায়গায় চাপ দিয়ে মজলিসের স্থান নির্বাচন করুন।</p></div><div class="stats" id="count">০টি মজলিস যোগ হয়েছে</div></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="maphead"><strong>🗺️ মজলিসের মানচিত্র</strong><span>ম্যাপে চাপ দিয়ে পিন নির্বাচন করুন</span></div>
+      <div class="mapwrap"><div id="map"></div><div class="map-actions"><button onclick="locateMe()">◎ আমার অবস্থান</button><button onclick="clearPin()">✕ পিন সরান</button></div></div>
+    </section>
+    <aside class="side">
+      <section class="panel formbox">
+        <h3>＋ নতুন মজলিস যোগ করুন</h3>
+        <p class="sub">আয়োজনের তথ্য দিন এবং ম্যাপে সঠিক জায়গায় পিন বসান।</p>
+        <form id="eventForm">
+          <div class="field"><label for="deceased">মরহুম/মরহুমার নাম *</label><input id="deceased" required maxlength="90" placeholder="নাম লিখুন"></div>
+          <div class="two">
+            <div class="field"><label for="kind">মজলিসের ধরন</label><select id="kind"><option>৩ দিনের মজলিস</option><option>৭ দিনের মজলিস</option><option>৪০ দিনের মজলিস</option><option>অন্যান্য</option></select></div>
+            <div class="field"><label for="date">তারিখ *</label><input id="date" type="date" required></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="time">সময়</label><input id="time" type="time"></div>
+            <div class="field"><label for="phone">আপনার যোগাযোগ নম্বর *</label><input id="phone" type="tel" required inputmode="tel" maxlength="20" placeholder="যিনি পিন করছেন"></div>
+          </div>
+          <div class="field"><label for="place">স্থান/ঠিকানা *</label><input id="place" required maxlength="140" placeholder="গ্রাম, ইউনিয়ন, উপজেলা"></div>
+          <div class="field"><label for="details">অতিরিক্ত তথ্য (ঐচ্ছিক)</label><textarea id="details" maxlength="500" placeholder="প্রয়োজনীয় কোনো তথ্য লিখুন"></textarea></div>
+          <div class="coord" id="coords">এখনো ম্যাপে কোনো পিন নির্বাচন করা হয়নি।</div>
+          <button class="primary" type="submit">মজলিস ম্যাপে যোগ করুন</button>
+          <p class="hint">যোগাযোগ নম্বরটি হবে যিনি মজলিসটি যোগ করছেন তাঁর নম্বর—পরিবারের নম্বর নয়।</p>
+        </form>
+      </section>
+      <section class="panel listbox">
+        <div class="listhead"><h3>সাম্প্রতিক মজলিস</h3><small id="listCount">০টি</small></div>
+        <input class="search" id="search" placeholder="নাম বা এলাকা দিয়ে খুঁজুন..." oninput="renderList()">
+        <div class="eventlist" id="eventList"><div class="empty">এখনো কোনো মজলিস যোগ করা হয়নি।</div></div>
+      </section>
+    </aside>
+  </div>
+  <div class="notice">ℹ️ গুরুত্বপূর্ণ: এই প্রাথমিক সংস্করণে যোগ করা তথ্য একই ব্রাউজারের এই ডিভাইসেই সংরক্ষিত থাকবে। সবার জন্য একই ম্যাপে তথ্য দেখাতে Supabase-এর মতো অনলাইন ডেটাবেস যুক্ত করে ওয়েবসাইটটি লাইভ করতে হবে।</div>
+</main>
+<footer>মজলিস কই? · লোকেশনভিত্তিক তথ্য শেয়ারিং</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const bnDigits = n => String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const map = L.map('map').setView([23.8103,90.4125], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+let selected = null, pinMarker = null;
+let events = [];
+try { events = JSON.parse(localStorage.getItem('mojlishKoiEvents') || '[]'); } catch(e) { events=[]; }
+const markers = L.layerGroup().addTo(map);
+function setPin(latlng){
+  selected={lat:latlng.lat,lng:latlng.lng};
+  if(pinMarker) map.removeLayer(pinMarker);
+  pinMarker=L.marker(latlng,{draggable:true}).addTo(map).bindPopup('নতুন মজলিসের স্থান').openPopup();
+  pinMarker.on('dragend',e=>{const p=e.target.getLatLng();selected={lat:p.lat,lng:p.lng};showCoords();});
+  showCoords();
+}
+function showCoords(){document.getElementById('coords').textContent=selected?`নির্বাচিত পিন: ${selected.lat.toFixed(5)}, ${selected.lng.toFixed(5)} (প্রয়োজনে পিনটি টেনে সরান)`:'এখনো ম্যাপে কোনো পিন নির্বাচন করা হয়নি।';}
+map.on('click',e=>setPin(e.latlng));
+function clearPin(){if(pinMarker){map.removeLayer(pinMarker);pinMarker=null;}selected=null;showCoords();}
+function locateMe(){
+  if(!navigator.geolocation){alert('আপনার ব্রাউজারে লোকেশন সুবিধা নেই।');return;}
+  navigator.geolocation.getCurrentPosition(pos=>{const p=[pos.coords.latitude,pos.coords.longitude];map.setView(p,16);setPin(L.latLng(p[0],p[1]));},()=>alert('লোকেশন পাওয়া যায়নি। ব্রাউজারে Location permission চালু করুন।'),{enableHighAccuracy:true,timeout:12000});
+}
+function save(){try{localStorage.setItem('mojlishKoiEvents',JSON.stringify(events));}catch(e){alert('ডিভাইসে তথ্য সংরক্ষণ করা যায়নি।');}}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function niceDate(s){if(!s)return '';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`;}
+function popup(e){return `<div class="popup-title">${escapeHTML(e.deceased)}-এর মজলিস</div>${escapeHTML(e.kind)}<br>📅 ${niceDate(e.date)} ${e.time?' · '+escapeHTML(e.time):''}<br>📍 ${escapeHTML(e.place)}<br>☎ ${escapeHTML(e.phone)}<br><small>যোগ করেছেন: ${escapeHTML(e.poster||'ওয়েবসাইট ব্যবহারকারী')}</small>`;}
+function drawMarkers(){
+  markers.clearLayers();
+  events.forEach(e=>{if(Number.isFinite(e.lat)&&Number.isFinite(e.lng)){L.marker([e.lat,e.lng]).addTo(markers).bindPopup(popup(e));}});
+  document.getElementById('count').textContent=bnDigits(events.length)+'টি মজলিস যোগ হয়েছে';
+}
+function renderList(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const filtered=events.filter(e=>[e.deceased,e.place,e.kind].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  document.getElementById('listCount').textContent=bnDigits(filtered.length)+'টি';
+  document.getElementById('eventList').innerHTML=filtered.length?filtered.map(e=>`<article class="event"><div class="eventtop"><h4>${escapeHTML(e.deceased)}-এর মজলিস</h4><span class="tag">${escapeHTML(e.kind)}</span></div><p>📅 ${niceDate(e.date)} ${e.time?' · '+escapeHTML(e.time):''}<br>📍 ${escapeHTML(e.place)}<br><span class="contact">☎ ${escapeHTML(e.phone)}</span></p>${e.details?`<p>${escapeHTML(e.details)}</p>`:''}<button onclick="focusEvent('${e.id}')">ম্যাপে দেখুন</button></article>`).join(''):'<div class="empty">কোনো মজলিস পাওয়া যায়নি।</div>';
+}
+function focusEvent(id){const e=events.find(x=>x.id===id);if(e){map.setView([e.lat,e.lng],16);markers.eachLayer(m=>{const p=m.getLatLng();if(Math.abs(p.lat-e.lat)<1e-8&&Math.abs(p.lng-e.lng)<1e-8)m.openPopup();});}}
+document.getElementById('eventForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!selected){alert('আগে ম্যাপে চাপ দিয়ে মজলিসের জায়গায় পিন বসান।');return;}
+  const item={id:String(Date.now()),deceased:document.getElementById('deceased').value.trim(),kind:document.getElementById('kind').value,date:document.getElementById('date').value,time:document.getElementById('time').value,phone:document.getElementById('phone').value.trim(),place:document.getElementById('place').value.trim(),details:document.getElementById('details').value.trim(),lat:selected.lat,lng:selected.lng,poster:'পোস্টদাতা'};
+  events.push(item);save();drawMarkers();renderList();e.target.reset();clearPin();alert('মজলিসটি এই ডিভাইসের ম্যাপে যোগ হয়েছে।');
+});
+drawMarkers();renderList();
+</script>
+</body>
+</html>
